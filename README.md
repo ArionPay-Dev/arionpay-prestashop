@@ -60,6 +60,10 @@ Also check, in your ArionPay store settings, that **Old ArionPay (v1) integratio
 - **Debug log** writes to **Advanced Parameters > Logs** (lines start with "ArionPay:"). Keys are never written.
 - It keeps two small tables, `arionpay_invoice` and `arionpay_event`, and the **Awaiting crypto payment** status. They stay after you uninstall, because old orders use them.
 
+## Changes
+
+- **1.0.1** (security): a TEST invoice, which anyone can pay with pretend money, no longer marks an order paid once the module is in live mode, even an order placed while it was still in test mode (by webhook or when the customer comes back from the payment page). Also: in test mode, payments of test invoices are confirmed by the webhook again. Since ArionPay 2.0.78 their webhooks carry `"test": true`, and the module took them for "Send test webhook" events and ignored them.
+
 ## Build from source
 
 The release zip is made with `python3 build.py`. It copies the [ArionPay PHP library](https://github.com/ArionPay-Dev/arionpay-php) into the plugin first, from a folder named `arionpay-php` next to this one:

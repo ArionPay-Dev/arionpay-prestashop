@@ -173,6 +173,12 @@ class ArionpayOrderSync
             self::note($order, self::text('ArionPay reports invoice {id} as paid, but this order is refunded. The order was not changed.', $invoice));
             return;
         }
+        // Anyone can pay a test invoice with pretend money on its checkout page: in live mode it never pays an order,
+        // even one placed while the shop was still in test mode. Test mode as set for the order's own shop (multistore).
+        if (!empty($invoice['test']) && !Configuration::get('ARIONPAY_TEST', null, (int) $order->id_shop_group, (int) $order->id_shop)) {
+            self::note($order, self::text('ArionPay invoice {id} is a TEST invoice (paid with pretend money, no real payment). This shop is now in live mode, so the order was NOT marked paid.', $invoice));
+            return;
+        }
 
         // The invoice must still match the order: same currency, same total to the cent (not a payment tolerance:
         // it catches an order whose total was edited after the customer was sent to pay).
